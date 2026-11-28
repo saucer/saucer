@@ -79,8 +79,11 @@ namespace saucer
 
     result<icon> icon::from(stash::span ico)
     {
-        const auto stream = ComPtr<IStream>{SHCreateMemStream(ico.data(), static_cast<DWORD>(ico.size()))};
-        auto bitmap       = std::shared_ptr<Gdiplus::Bitmap>{Gdiplus::Bitmap::FromStream(stream.Get())};
+        // SHCreateMemStream already returns an owned reference
+        ComPtr<IStream> stream;
+        stream.Attach(SHCreateMemStream(ico.data(), static_cast<DWORD>(ico.size())));
+
+        auto bitmap = std::shared_ptr<Gdiplus::Bitmap>{Gdiplus::Bitmap::FromStream(stream.Get())};
 
         if (!bitmap || bitmap->GetLastStatus() != Gdiplus::Status::Ok)
         {
