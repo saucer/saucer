@@ -464,7 +464,11 @@ namespace saucer
         const auto size = static_cast<const UINT>(data.size());
         const auto *raw = reinterpret_cast<const BYTE *>(data.data());
 
-        return SHCreateMemStream(raw, size);
+        // SHCreateMemStream already returns an owned reference
+        ComPtr<IStream> rtn;
+        rtn.Attach(SHCreateMemStream(raw, size));
+
+        return rtn;
     }
 
     HRESULT native::scheme_handler(impl *self, const scheme_options &opts)
